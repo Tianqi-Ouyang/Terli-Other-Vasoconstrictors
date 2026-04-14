@@ -1,0 +1,30 @@
+---
+title: "Other Vasoconstrictors Analysis"
+author: "Tianqi Ouyang"
+date: last-modified
+---
+
+## Overview
+
+Analysis of vasoconstrictor pre-exposure and co-exposure impact on HRS response and mortality in the HARMONY terlipressin registry.
+
+## Data Request
+
+See `requests/Other Vasoconstrictors Data Request 04102026.docx`
+
+## Project-Specific Variables
+
+| Variable | Description |
+|:---------|:-----------|
+| `Comb_preterli_vasoconstrictors` | Pre-terli vasoconstrictor combination (1=mido, 2=oct, 3=norepi, 4=mido+oct) |
+| `Comb_onterli_vasoconstrictors` | Concurrent vasoconstrictor day 0-1 (1=mido, 2=oct, 3=norepi, 4=all) |
+| `icu_los` | ICU length of stay (days) |
+| `Crystalloid_before_terli` | Total pre-terli crystalloid volume (mL) |
+
+## Analyses
+
+1. **Table 1** — Demographics by pre-exposure status (`Comb_preterli_vasoconstrictors`)
+2. **Table 2** — Multivariable: midodrine + octreotide impact on HRS response
+3. **Table 3** — Multivariable: norepinephrine impact on HRS response (Fine-Gray)
+4. **Table 4** — Demographics by co-exposure status (`Comb_onterli_vasoconstrictors`)
+5. **Table 5** — Multivariable: concomitant vasoconstrictors (Fine-Gray, exclude <48h treatment)
