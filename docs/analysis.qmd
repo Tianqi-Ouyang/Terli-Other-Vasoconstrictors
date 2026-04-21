@@ -1,0 +1,262 @@
+---
+title: "Other Vasoconstrictors — Analysis"
+date: today
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(readxl)
+library(tableone)
+library(survival)
+library(tidycmprsk)
+library(ggsurvfit)
+library(gtsummary)
+
+source(knitr::purl(
+  "/Users/to909/Desktop/Terlipressin projects/Terlipressin/code/shared_pipeline.qmd",
+  quiet = TRUE
+))
+```
+
+## Project-specific derived variables
+
+```{r derived-vars}
+#| code-fold: true
+#| code-summary: "Show derived variables"
+
+master <- master %>%
+  mutate(
+    # Pre-terlipressin vasoconstrictor combination (>= 2 days of exposure)
+    Comb_preterli_vasoconstrictors = case_when(
+      (days_total_mido_before_terli %in% NA | days_total_mido_before_terli < 2) &
+        (days_total_oct_before_terli %in% NA | days_total_oct_before_terli < 2) &
+        (days_total_ne_before_terli  %in% NA | days_total_ne_before_terli  < 2) ~ 0,
+      !is.na(days_total_mido_before_terli) & days_total_mido_before_terli >= 2 &
+        !is.na(days_total_oct_before_terli) & days_total_oct_before_terli >= 2 ~ 4,
+      !is.na(days_total_ne_before_terli)  & days_total_ne_before_terli  >= 2   ~ 3,
+      !is.na(days_total_oct_before_terli) & days_total_oct_before_terli >= 2   ~ 2,
+      !is.na(days_total_mido_before_terli) & days_total_mido_before_terli >= 2 ~ 1,
+      TRUE                                                                     ~ 0
+    ),
+    # Concurrent vasoconstrictor on day 0 or 1
+    mido_on_terli = as.integer((!is.na(mido_terli_day0)   & mido_terli_day0   == 1) |
+                                 (!is.na(mido_terli_day1)   & mido_terli_day1   == 1)),
+    oct_on_terli  = as.integer((!is.na(octreo_terli_day0) & octreo_terli_day0 == 1) |
+                                 (!is.na(octreo_terli_day1) & octreo_terli_day1 == 1)),
+    ne_on_terli   = as.integer((!is.na(norepi_terli_day0) & norepi_terli_day0 == 1) |
+                                 (!is.na(norepi_terli_day1) & norepi_terli_day1 == 1)),
+    Comb_onterli_vasoconstrictors = case_when(
+      mido_on_terli == 1 & oct_on_terli == 1 & ne_on_terli == 1 ~ 4,
+      ne_on_terli   == 1                                         ~ 3,
+      oct_on_terli  == 1                                         ~ 2,
+      mido_on_terli == 1                                         ~ 1,
+      TRUE                                                       ~ 0
+    ),
+    # ICU length of stay
+    icu_los = days_to_icu_dc - days_to_icu_admit,
+    # Total crystalloid volume pre-terlipressin
+    Crystalloid_before_terli = rowSums(
+      across(c(saline_vol_before_terli, lr_volume_before_terli, other_cryst_before_terli)),
+      na.rm = TRUE
+    )
+  )
+```
+
+## Cohort for Tables 4 & 5
+
+**Early-discontinuation exclusion** = exclude patients with `discont_terli_day1 == 1` OR `discont_terli_day2 == 1`. This replaces the older "<48 h treatment" language from the 04/10 data request.
+
+```{r cohort-t5}
+#| code-fold: true
+#| code-summary: "Show Table 5 cohort filter"
+
+t5_cohort <- master %>%
+  filter(!((discont_terli_day1 %in% 1) | (discont_terli_day2 %in% 1))) %>%
+  mutate(
+    onterli_all3 = factor(
+      as.integer(Comb_onterli_vasoconstrictors == 4),
+      levels = c(0, 1),
+      labels = c("Not all 3", "Mido+Oct+NE")
+    ),
+    race_2       = factor(race_2),
+    hispanic     = factor(hispanic),
+    # Competing-risks outcome: HRS response (1) vs. transplant (2) vs. censored (0)
+    event_resp_cat2 = factor(case_when(
+      transplant_lt_status == 2                  ~ 2,
+      hrs_responders_cat_2 == 1                  ~ 1,
+      TRUE                                       ~ 0
+    ), levels = c(0, 1, 2), labels = c("Censored", "HRS response", "Transplant")),
+    event_resp = factor(case_when(
+      transplant_lt_status == 2                  ~ 2,
+      hrs_responders == 1                        ~ 1,
+      TRUE                                       ~ 0
+    ), levels = c(0, 1, 2), labels = c("Censored", "HRS response", "Transplant")),
+    event_reversal = factor(case_when(
+      transplant_lt_status == 2                  ~ 2,
+      HRS_reversal_new == 1                      ~ 1,
+      TRUE                                       ~ 0
+    ), levels = c(0, 1, 2), labels = c("Censored", "HRS reversal", "Transplant")),
+    event_death90 = factor(time_to_death_status_90days_cmp,
+                           levels = c(0, 1, 2),
+                           labels = c("Censored", "Death", "Transplant"))
+  )
+
+cat("Table 5 cohort n =", nrow(t5_cohort), "\n")
+cat("Excluded (early discont) =", nrow(master) - nrow(t5_cohort), "\n")
+```
+
+> **Time variable note (Models 1–3).** The data request specifies Fine-Gray for HRS-response outcomes (`hrs_responders_cat_2`, `hrs_responders`, `HRS_reversal_new`). HRS response is binary in the registry — no explicit "time to response" is collected. We use `time_to_death_90days_cmp` (the standard 90-day follow-up time) as the time axis, with liver transplant as the competing event. This matches the convention used elsewhere in the HARMONY analysis code.
+
+## Table 4 — Demographics by Co-Exposure
+
+Cohort: Table 5 cohort above. Columns: `Comb_onterli_vasoconstrictors`.
+
+```{r table4}
+#| code-fold: true
+#| code-summary: "Show Table 4 code"
+
+numerical_vars <- c(
+  "age", "baseline_scr", "scr_admit", "scr_terli_day0",
+  "sodium_admit", "albumin_admit", "tbili_admit", "inr_admit",
+  "admit_meld_3", "clif_c_score",
+  "days_to_terli_initiation_day0", "map_terli_day0_time0",
+  "icu_los", "days_to_discharge",
+  "totalalbumin_before_terli", "albumin_before_terli"
+)
+
+categorical_vars <- c(
+  "sex_male", "race", "hispanic", "cirrhosis_etiology",
+  "sbp_previous_comp", "refascites_previous_comp", "phtn_bleed_previous_comp",
+  "he_previous_comp", "hcc_previous_comp", "tips_previous_comp",
+  "aki_previous_90days",
+  "mido_before_terli", "oct_before_terli",
+  "aclf_grade", "akin", "HRS_Criteria",
+  "icu_admit", "mv_use", "norepi_post_terli", "rrt",
+  "disposition", "time_to_death_status", "dc_lt_90days"
+)
+
+numerical_vars   <- intersect(numerical_vars,   names(t5_cohort))
+categorical_vars <- intersect(categorical_vars, names(t5_cohort))
+all_vars         <- c(numerical_vars, categorical_vars)
+
+t5_for_table <- t5_cohort %>%
+  mutate(across(all_of(categorical_vars), as.factor),
+         across(all_of(numerical_vars),   as.numeric))
+
+create_table_one(
+  all_vars = all_vars,
+  cat_vars = categorical_vars,
+  data     = t5_for_table,
+  strata   = "Comb_onterli_vasoconstrictors",
+  output   = "/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/Results/Table4_Comb_onterli.csv"
+)
+```
+
+## Table 5 — Multivariable Fine-Gray Models
+
+Exposure: `onterli_all3` (Mido + Oct + NE all concurrent on day 0 or 1).
+Competing risk: liver transplant for all four models.
+Covariates: `scr_terli_day0`, `age`, `race_2`, `hispanic`, `admit_meld_3`.
+
+### Model 1 — HRS Response (`hrs_responders_cat_2`)
+
+```{r t5-model1}
+#| code-fold: true
+#| code-summary: "Show Model 1 Fine-Gray"
+m1 <- tidycmprsk::crr(
+  Surv(time_to_death_90days_cmp, event_resp_cat2) ~
+    onterli_all3 + scr_terli_day0 + age + race_2 + hispanic + admit_meld_3,
+  data     = t5_cohort,
+  failcode = "HRS response",
+  cencode  = "Censored"
+)
+m1 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+```
+
+### Model 2 — HRS Responders (`hrs_responders`, 3-level)
+
+Only `hrs_responders == 1` is treated as the event of interest; level 2 (no response + creat change ≤ 0.3) is treated as censored along with level 0.
+
+```{r t5-model2}
+#| code-fold: true
+#| code-summary: "Show Model 2 Fine-Gray"
+m2 <- tidycmprsk::crr(
+  Surv(time_to_death_90days_cmp, event_resp) ~
+    onterli_all3 + scr_terli_day0 + age + race_2 + hispanic + admit_meld_3,
+  data     = t5_cohort,
+  failcode = "HRS response",
+  cencode  = "Censored"
+)
+m2 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+```
+
+### Model 3 — HRS Reversal (`HRS_reversal_new`)
+
+```{r t5-model3}
+#| code-fold: true
+#| code-summary: "Show Model 3 Fine-Gray"
+m3 <- tidycmprsk::crr(
+  Surv(time_to_death_90days_cmp, event_reversal) ~
+    onterli_all3 + scr_terli_day0 + age + race_2 + hispanic + admit_meld_3,
+  data     = t5_cohort,
+  failcode = "HRS reversal",
+  cencode  = "Censored"
+)
+m3 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+```
+
+### Model 4 — 90-day Mortality (`time_to_death_status_90days_cmp`)
+
+Standard competing-risks mortality model.
+
+```{r t5-model4}
+#| code-fold: true
+#| code-summary: "Show Model 4 Fine-Gray"
+m4 <- tidycmprsk::crr(
+  Surv(time_to_death_90days_cmp, event_death90) ~
+    onterli_all3 + scr_terli_day0 + age + race_2 + hispanic + admit_meld_3,
+  data     = t5_cohort,
+  failcode = "Death",
+  cencode  = "Censored"
+)
+m4 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+```
+
+### Cumulative-incidence plot — 90-day mortality
+
+```{r t5-cuminc}
+#| code-fold: true
+#| code-summary: "Show cumulative incidence"
+cuminc(Surv(time_to_death_90days_cmp, event_death90) ~ onterli_all3,
+       data = t5_cohort) %>%
+  ggcuminc(outcome = "Death") +
+  labs(x = "Days from terlipressin start", y = "Cumulative incidence of death") +
+  add_confidence_interval() +
+  add_risktable()
+```
+
+## Analysis Summary
+
+**Design.** Retrospective HARMONY cohort, n = `r nrow(master)` total; Table 5 analysis cohort excludes patients with `discont_terli_day1 == 1` OR `discont_terli_day2 == 1` (early-discontinuation exclusion; replaces the older "<48 h" phrasing).
+
+**Primary hypothesis.** Concomitant day-0/1 exposure to all three vasoconstrictors (midodrine + octreotide + norepinephrine, `Comb_onterli_vasoconstrictors == 4`) differs from other regimens on HRS response and 90-day mortality.
+
+**Models.** Four Fine-Gray (Gray's method) sub-distribution hazards regressions:
+
+| Model | Outcome | Event | Competing event |
+|:--|:--|:--|:--|
+| 1 | `hrs_responders_cat_2` | HRS response | Liver transplant |
+| 2 | `hrs_responders` (== 1) | HRS response | Liver transplant |
+| 3 | `HRS_reversal_new`     | HRS reversal | Liver transplant |
+| 4 | `time_to_death_status_90days_cmp` | Death ≤ 90 days | Liver transplant |
+
+All models adjust for `scr_terli_day0`, `age`, `race_2`, `hispanic`, `admit_meld_3`. Follow-up time = `time_to_death_90days_cmp` (capped at 90 days).
+
+**Caveat for Models 1–3.** HRS-response outcomes are assessed as binary endpoints in REDCap (no explicit event date). Using `time_to_death_90days_cmp` as the time axis means the sub-distribution HR estimates how the exposure shifts the *cumulative incidence* of HRS response by 90 days while treating transplant as the competing event. If a project-specific time-to-response variable is added later, this should be swapped in.
+
+**Reporting.** For each model we report the exponentiated coefficient (sub-distribution HR), 95 % CI, p-value, and model N via `gtsummary::tbl_regression(exponentiate = TRUE) %>% add_n()`.

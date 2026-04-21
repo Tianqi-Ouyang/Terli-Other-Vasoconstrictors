@@ -1,0 +1,4304 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.30">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-04-20">
+
+<title>Other Vasoconstrictors — Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="analysis_files/libs/clipboard/clipboard.min.js"></script>
+<script src="analysis_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="analysis_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="analysis_files/libs/quarto-html/popper.min.js"></script>
+<script src="analysis_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="analysis_files/libs/quarto-html/anchor.min.js"></script>
+<link href="analysis_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="analysis_files/libs/quarto-html/quarto-syntax-highlighting-b6a8276bf55561bdbc268162d41bd1f7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="analysis_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="analysis_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="analysis_files/libs/bootstrap/bootstrap-138a6193a3bd40baf1e627da441a4734.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Other Vasoconstrictors — Analysis</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">April 20, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="project-specific-derived-variables" class="level2">
+<h2 class="anchored" data-anchor-id="project-specific-derived-variables">Project-specific derived variables</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show derived variables</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>master <span class="ot">&lt;-</span> master <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Pre-terlipressin vasoconstrictor combination (&gt;= 2 days of exposure)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Comb_preterli_vasoconstrictors =</span> <span class="fu">case_when</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      (days_total_mido_before_terli <span class="sc">%in%</span> <span class="cn">NA</span> <span class="sc">|</span> days_total_mido_before_terli <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="sc">&amp;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        (days_total_oct_before_terli <span class="sc">%in%</span> <span class="cn">NA</span> <span class="sc">|</span> days_total_oct_before_terli <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="sc">&amp;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>        (days_total_ne_before_terli  <span class="sc">%in%</span> <span class="cn">NA</span> <span class="sc">|</span> days_total_ne_before_terli  <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="sc">~</span> <span class="dv">0</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(days_total_mido_before_terli) <span class="sc">&amp;</span> days_total_mido_before_terli <span class="sc">&gt;=</span> <span class="dv">2</span> <span class="sc">&amp;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="sc">!</span><span class="fu">is.na</span>(days_total_oct_before_terli) <span class="sc">&amp;</span> days_total_oct_before_terli <span class="sc">&gt;=</span> <span class="dv">2</span> <span class="sc">~</span> <span class="dv">4</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(days_total_ne_before_terli)  <span class="sc">&amp;</span> days_total_ne_before_terli  <span class="sc">&gt;=</span> <span class="dv">2</span>   <span class="sc">~</span> <span class="dv">3</span>,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(days_total_oct_before_terli) <span class="sc">&amp;</span> days_total_oct_before_terli <span class="sc">&gt;=</span> <span class="dv">2</span>   <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(days_total_mido_before_terli) <span class="sc">&amp;</span> days_total_mido_before_terli <span class="sc">&gt;=</span> <span class="dv">2</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                                                     <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Concurrent vasoconstrictor on day 0 or 1</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">mido_on_terli =</span> <span class="fu">as.integer</span>((<span class="sc">!</span><span class="fu">is.na</span>(mido_terli_day0)   <span class="sc">&amp;</span> mido_terli_day0   <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>                                 (<span class="sc">!</span><span class="fu">is.na</span>(mido_terli_day1)   <span class="sc">&amp;</span> mido_terli_day1   <span class="sc">==</span> <span class="dv">1</span>)),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">oct_on_terli  =</span> <span class="fu">as.integer</span>((<span class="sc">!</span><span class="fu">is.na</span>(octreo_terli_day0) <span class="sc">&amp;</span> octreo_terli_day0 <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                                 (<span class="sc">!</span><span class="fu">is.na</span>(octreo_terli_day1) <span class="sc">&amp;</span> octreo_terli_day1 <span class="sc">==</span> <span class="dv">1</span>)),</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">ne_on_terli   =</span> <span class="fu">as.integer</span>((<span class="sc">!</span><span class="fu">is.na</span>(norepi_terli_day0) <span class="sc">&amp;</span> norepi_terli_day0 <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>                                 (<span class="sc">!</span><span class="fu">is.na</span>(norepi_terli_day1) <span class="sc">&amp;</span> norepi_terli_day1 <span class="sc">==</span> <span class="dv">1</span>)),</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">Comb_onterli_vasoconstrictors =</span> <span class="fu">case_when</span>(</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>      mido_on_terli <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> oct_on_terli <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> ne_on_terli <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="dv">4</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>      ne_on_terli   <span class="sc">==</span> <span class="dv">1</span>                                         <span class="sc">~</span> <span class="dv">3</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>      oct_on_terli  <span class="sc">==</span> <span class="dv">1</span>                                         <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>      mido_on_terli <span class="sc">==</span> <span class="dv">1</span>                                         <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                                       <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ICU length of stay</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">icu_los =</span> days_to_icu_dc <span class="sc">-</span> days_to_icu_admit,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Total crystalloid volume pre-terlipressin</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">Crystalloid_before_terli =</span> <span class="fu">rowSums</span>(</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>      <span class="fu">across</span>(<span class="fu">c</span>(saline_vol_before_terli, lr_volume_before_terli, other_cryst_before_terli)),</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="cohort-for-tables-4-5" class="level2">
+<h2 class="anchored" data-anchor-id="cohort-for-tables-4-5">Cohort for Tables 4 &amp; 5</h2>
+<p><strong>Early-discontinuation exclusion</strong> = exclude patients with <code>discont_terli_day1 == 1</code> OR <code>discont_terli_day2 == 1</code>. This replaces the older “&lt;48 h treatment” language from the 04/10 data request.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Table 5 cohort filter</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>t5_cohort <span class="ot">&lt;-</span> master <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>((discont_terli_day1 <span class="sc">%in%</span> <span class="dv">1</span>) <span class="sc">|</span> (discont_terli_day2 <span class="sc">%in%</span> <span class="dv">1</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">onterli_all3 =</span> <span class="fu">factor</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(Comb_onterli_vasoconstrictors <span class="sc">==</span> <span class="dv">4</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Not all 3"</span>, <span class="st">"Mido+Oct+NE"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">race_2       =</span> <span class="fu">factor</span>(race_2),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">hispanic     =</span> <span class="fu">factor</span>(hispanic),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Competing-risks outcome: HRS response (1) vs. transplant (2) vs. censored (0)</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">event_resp_cat2 =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      transplant_lt_status <span class="sc">==</span> <span class="dv">2</span>                  <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>      hrs_responders_cat_2 <span class="sc">==</span> <span class="dv">1</span>                  <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                       <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Censored"</span>, <span class="st">"HRS response"</span>, <span class="st">"Transplant"</span>)),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">event_resp =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>      transplant_lt_status <span class="sc">==</span> <span class="dv">2</span>                  <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>      hrs_responders <span class="sc">==</span> <span class="dv">1</span>                        <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                       <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Censored"</span>, <span class="st">"HRS response"</span>, <span class="st">"Transplant"</span>)),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">event_reversal =</span> <span class="fu">factor</span>(<span class="fu">case_when</span>(</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      transplant_lt_status <span class="sc">==</span> <span class="dv">2</span>                  <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      HRS_reversal_new <span class="sc">==</span> <span class="dv">1</span>                      <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                                       <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    ), <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Censored"</span>, <span class="st">"HRS reversal"</span>, <span class="st">"Transplant"</span>)),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">event_death90 =</span> <span class="fu">factor</span>(time_to_death_status_90days_cmp,</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                           <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                           <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Censored"</span>, <span class="st">"Death"</span>, <span class="st">"Transplant"</span>))</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Table 5 cohort n ="</span>, <span class="fu">nrow</span>(t5_cohort), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Table 5 cohort n = 154 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Show Table 5 cohort filter</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Excluded (early discont) ="</span>, <span class="fu">nrow</span>(master) <span class="sc">-</span> <span class="fu">nrow</span>(t5_cohort), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Excluded (early discont) = 89 </code></pre>
+</div>
+</div>
+<blockquote class="blockquote">
+<p><strong>Time variable note (Models 1–3).</strong> The data request specifies Fine-Gray for HRS-response outcomes (<code>hrs_responders_cat_2</code>, <code>hrs_responders</code>, <code>HRS_reversal_new</code>). HRS response is binary in the registry — no explicit “time to response” is collected. We use <code>time_to_death_90days_cmp</code> (the standard 90-day follow-up time) as the time axis, with liver transplant as the competing event. This matches the convention used elsewhere in the HARMONY analysis code.</p>
+</blockquote>
+</section>
+<section id="table-4-demographics-by-co-exposure" class="level2">
+<h2 class="anchored" data-anchor-id="table-4-demographics-by-co-exposure">Table 4 — Demographics by Co-Exposure</h2>
+<p>Cohort: Table 5 cohort above. Columns: <code>Comb_onterli_vasoconstrictors</code>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Table 4 code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>numerical_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"age"</span>, <span class="st">"baseline_scr"</span>, <span class="st">"scr_admit"</span>, <span class="st">"scr_terli_day0"</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sodium_admit"</span>, <span class="st">"albumin_admit"</span>, <span class="st">"tbili_admit"</span>, <span class="st">"inr_admit"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"admit_meld_3"</span>, <span class="st">"clif_c_score"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"days_to_terli_initiation_day0"</span>, <span class="st">"map_terli_day0_time0"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"icu_los"</span>, <span class="st">"days_to_discharge"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"totalalbumin_before_terli"</span>, <span class="st">"albumin_before_terli"</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>categorical_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sex_male"</span>, <span class="st">"race"</span>, <span class="st">"hispanic"</span>, <span class="st">"cirrhosis_etiology"</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"sbp_previous_comp"</span>, <span class="st">"refascites_previous_comp"</span>, <span class="st">"phtn_bleed_previous_comp"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"he_previous_comp"</span>, <span class="st">"hcc_previous_comp"</span>, <span class="st">"tips_previous_comp"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"aki_previous_90days"</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"mido_before_terli"</span>, <span class="st">"oct_before_terli"</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"aclf_grade"</span>, <span class="st">"akin"</span>, <span class="st">"HRS_Criteria"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"icu_admit"</span>, <span class="st">"mv_use"</span>, <span class="st">"norepi_post_terli"</span>, <span class="st">"rrt"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"disposition"</span>, <span class="st">"time_to_death_status"</span>, <span class="st">"dc_lt_90days"</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>numerical_vars   <span class="ot">&lt;-</span> <span class="fu">intersect</span>(numerical_vars,   <span class="fu">names</span>(t5_cohort))</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>categorical_vars <span class="ot">&lt;-</span> <span class="fu">intersect</span>(categorical_vars, <span class="fu">names</span>(t5_cohort))</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>all_vars         <span class="ot">&lt;-</span> <span class="fu">c</span>(numerical_vars, categorical_vars)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>t5_for_table <span class="ot">&lt;-</span> t5_cohort <span class="sc">%&gt;%</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(categorical_vars), as.factor),</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>         <span class="fu">across</span>(<span class="fu">all_of</span>(numerical_vars),   as.numeric))</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="fu">create_table_one</span>(</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">all_vars =</span> all_vars,</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">cat_vars =</span> categorical_vars,</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> t5_for_table,</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata   =</span> <span class="st">"Comb_onterli_vasoconstrictors"</span>,</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">output   =</span> <span class="st">"/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/Results/Table4_Comb_onterli.csv"</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="Rtable1 caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th class="rowlabel firstrow lastrow" data-quarto-table-cell-role="th"></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">0<br>
+<span class="stratn">(N=90)</span></span></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">1<br>
+<span class="stratn">(N=31)</span></span></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">2<br>
+<span class="stratn">(N=30)</span></span></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">3<br>
+<span class="stratn">(N=3)</span></span></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">Overall<br>
+<span class="stratn">(N=154)</span></span></th>
+<th class="firstrow lastrow" data-quarto-table-cell-role="th"><span class="stratlabel">P-value</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td class="rowlabel firstrow">age</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">57 [50, 64]</td>
+<td class="lastrow">56 [49, 62]</td>
+<td class="lastrow">61 [51, 63]</td>
+<td class="lastrow">64 [58, 65]</td>
+<td class="lastrow">57 [50, 64]</td>
+<td class="lastrow">0.861</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">baseline_scr</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>1.1 [0.82, 1.7]</td>
+<td>1.3 [0.97, 1.8]</td>
+<td>1.3 [1.0, 1.5]</td>
+<td>1.2 [1.1, 1.4]</td>
+<td>1.2 [0.89, 1.7]</td>
+<td>0.911</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">scr_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>2.3 [1.6, 3.0]</td>
+<td>2.3 [1.5, 2.9]</td>
+<td>1.8 [1.6, 2.7]</td>
+<td>2.1 [1.9, 2.4]</td>
+<td>2.2 [1.6, 2.9]</td>
+<td>0.932</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">4 (2.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">scr_terli_day0</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">2.7 [2.3, 3.4]</td>
+<td class="lastrow">2.8 [2.2, 3.5]</td>
+<td class="lastrow">2.9 [2.1, 3.3]</td>
+<td class="lastrow">2.5 [2.2, 3.8]</td>
+<td class="lastrow">2.8 [2.3, 3.4]</td>
+<td class="lastrow">0.999</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">sodium_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>130 [130, 140]</td>
+<td>130 [130, 130]</td>
+<td>130 [130, 130]</td>
+<td>130 [130, 140]</td>
+<td>130 [130, 140]</td>
+<td>0.935</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">2 (2.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">5 (3.2%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">albumin_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>3.0 [2.5, 3.6]</td>
+<td>3.1 [2.9, 3.4]</td>
+<td>3.4 [2.9, 3.8]</td>
+<td>2.9 [2.9, 3.3]</td>
+<td>3.1 [2.7, 3.6]</td>
+<td>0.283</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">2 (2.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">5 (3.2%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">tbili_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>4.2 [2.3, 13]</td>
+<td>5.0 [3.4, 18]</td>
+<td>5.2 [1.9, 16]</td>
+<td>7.7 [5.6, 9.8]</td>
+<td>5.0 [2.3, 15]</td>
+<td>0.904</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">4 (2.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">inr_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>1.7 [1.4, 2.2]</td>
+<td>1.8 [1.6, 2.2]</td>
+<td>1.8 [1.5, 2.5]</td>
+<td>2.2 [2.0, 2.3]</td>
+<td>1.8 [1.5, 2.3]</td>
+<td>0.563</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">4 (2.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">admit_meld_3</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">30 [25, 35]</td>
+<td class="lastrow">32 [29, 36]</td>
+<td class="lastrow">31 [29, 38]</td>
+<td class="lastrow">33 [30, 35]</td>
+<td class="lastrow">31 [26, 36]</td>
+<td class="lastrow">0.738</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">clif_c_score</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>40 [36, 46]</td>
+<td>41 [36, 46]</td>
+<td>41 [36, 47]</td>
+<td>56 [48, 57]</td>
+<td>40 [36, 46]</td>
+<td>0.363</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">2 (2.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">2 (1.3%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">days_to_terli_initiation_day0</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">5.0 [3.0, 9.0]</td>
+<td class="lastrow">6.0 [2.5, 14]</td>
+<td class="lastrow">5.0 [1.0, 8.8]</td>
+<td class="lastrow">4.0 [3.5, 18]</td>
+<td class="lastrow">5.5 [3.0, 9.0]</td>
+<td class="lastrow">0.745</td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">map_terli_day0_time0</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>75 [69, 81]</td>
+<td>71 [68, 80]</td>
+<td>72 [64, 80]</td>
+<td>90 [81, 110]</td>
+<td>74 [67, 81]</td>
+<td>0.217</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">icu_los</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>5.0 [2.8, 12]</td>
+<td>3.5 [1.0, 7.3]</td>
+<td>4.0 [3.3, 5.8]</td>
+<td>9.0 [6.0, 12]</td>
+<td>5.0 [2.0, 9.8]</td>
+<td>0.688</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">46 (51.1%)</td>
+<td class="lastrow">19 (61.3%)</td>
+<td class="lastrow">20 (66.7%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">86 (55.8%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">days_to_discharge</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">21 [15, 34]</td>
+<td class="lastrow">17 [12, 32]</td>
+<td class="lastrow">19 [11, 27]</td>
+<td class="lastrow">15 [15, 30]</td>
+<td class="lastrow">20 [13, 33]</td>
+<td class="lastrow">0.38</td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">totalalbumin_before_terli</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">Median [Q1, Q3]</td>
+<td>210 [140, 330]</td>
+<td>200 [130, 370]</td>
+<td>200 [100, 320]</td>
+<td>230 [210, 420]</td>
+<td>200 [130, 350]</td>
+<td>0.905</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">5 (5.6%)</td>
+<td class="lastrow">4 (12.9%)</td>
+<td class="lastrow">4 (13.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">13 (8.4%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">albumin_before_terli</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Median [Q1, Q3]</td>
+<td class="lastrow">1.0 [1.0, 1.0]</td>
+<td class="lastrow">1.0 [1.0, 1.0]</td>
+<td class="lastrow">1.0 [1.0, 1.0]</td>
+<td class="lastrow">1.0 [1.0, 1.0]</td>
+<td class="lastrow">1.0 [1.0, 1.0]</td>
+<td class="lastrow">0.679</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">sex_male</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>36 (40.0%)</td>
+<td>12 (38.7%)</td>
+<td>11 (36.7%)</td>
+<td>2 (66.7%)</td>
+<td>61 (39.6%)</td>
+<td>0.916</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">54 (60.0%)</td>
+<td class="lastrow">19 (61.3%)</td>
+<td class="lastrow">19 (63.3%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">93 (60.4%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">race</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>77 (85.6%)</td>
+<td>28 (90.3%)</td>
+<td>26 (86.7%)</td>
+<td>3 (100%)</td>
+<td>134 (87.0%)</td>
+<td>0.981</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">2</td>
+<td>4 (4.4%)</td>
+<td>0 (0%)</td>
+<td>1 (3.3%)</td>
+<td>0 (0%)</td>
+<td>5 (3.2%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">3</td>
+<td>2 (2.2%)</td>
+<td>1 (3.2%)</td>
+<td>0 (0%)</td>
+<td>0 (0%)</td>
+<td>3 (1.9%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">4</td>
+<td>5 (5.6%)</td>
+<td>2 (6.5%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>10 (6.5%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">2 (2.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">2 (1.3%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">hispanic</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>74 (82.2%)</td>
+<td>28 (90.3%)</td>
+<td>23 (76.7%)</td>
+<td>3 (100%)</td>
+<td>128 (83.1%)</td>
+<td>0.675</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">16 (17.8%)</td>
+<td class="lastrow">3 (9.7%)</td>
+<td class="lastrow">7 (23.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">26 (16.9%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">cirrhosis_etiology</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>52 (57.8%)</td>
+<td>17 (54.8%)</td>
+<td>22 (73.3%)</td>
+<td>2 (66.7%)</td>
+<td>93 (60.4%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">2</td>
+<td>18 (20.0%)</td>
+<td>5 (16.1%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>26 (16.9%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">3</td>
+<td>4 (4.4%)</td>
+<td>0 (0%)</td>
+<td>0 (0%)</td>
+<td>0 (0%)</td>
+<td>4 (2.6%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">4</td>
+<td>7 (7.8%)</td>
+<td>3 (9.7%)</td>
+<td>0 (0%)</td>
+<td>0 (0%)</td>
+<td>10 (6.5%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">5</td>
+<td>2 (2.2%)</td>
+<td>3 (9.7%)</td>
+<td>2 (6.7%)</td>
+<td>0 (0%)</td>
+<td>7 (4.5%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">6</td>
+<td class="lastrow">7 (7.8%)</td>
+<td class="lastrow">3 (9.7%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">14 (9.1%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">sbp_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>71 (78.9%)</td>
+<td>27 (87.1%)</td>
+<td>23 (76.7%)</td>
+<td>2 (66.7%)</td>
+<td>123 (79.9%)</td>
+<td>0.722</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>18 (20.0%)</td>
+<td>4 (12.9%)</td>
+<td>7 (23.3%)</td>
+<td>1 (33.3%)</td>
+<td>30 (19.5%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">refascites_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>28 (31.1%)</td>
+<td>17 (54.8%)</td>
+<td>10 (33.3%)</td>
+<td>0 (0%)</td>
+<td>55 (35.7%)</td>
+<td>0.244</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>43 (47.8%)</td>
+<td>11 (35.5%)</td>
+<td>16 (53.3%)</td>
+<td>2 (66.7%)</td>
+<td>72 (46.8%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">19 (21.1%)</td>
+<td class="lastrow">3 (9.7%)</td>
+<td class="lastrow">4 (13.3%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">27 (17.5%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">phtn_bleed_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>67 (74.4%)</td>
+<td>27 (87.1%)</td>
+<td>17 (56.7%)</td>
+<td>2 (66.7%)</td>
+<td>113 (73.4%)</td>
+<td>0.0932</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>22 (24.4%)</td>
+<td>4 (12.9%)</td>
+<td>13 (43.3%)</td>
+<td>1 (33.3%)</td>
+<td>40 (26.0%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">he_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>40 (44.4%)</td>
+<td>12 (38.7%)</td>
+<td>6 (20.0%)</td>
+<td>0 (0%)</td>
+<td>58 (37.7%)</td>
+<td>0.133</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>50 (55.6%)</td>
+<td>18 (58.1%)</td>
+<td>23 (76.7%)</td>
+<td>3 (100%)</td>
+<td>94 (61.0%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (3.2%)</td>
+<td class="lastrow">1 (3.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">2 (1.3%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">hcc_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>80 (88.9%)</td>
+<td>30 (96.8%)</td>
+<td>27 (90.0%)</td>
+<td>3 (100%)</td>
+<td>140 (90.9%)</td>
+<td>0.782</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>9 (10.0%)</td>
+<td>1 (3.2%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>13 (8.4%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">tips_previous_comp</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>80 (88.9%)</td>
+<td>30 (96.8%)</td>
+<td>30 (100%)</td>
+<td>3 (100%)</td>
+<td>143 (92.9%)</td>
+<td>0.281</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">10 (11.1%)</td>
+<td class="lastrow">1 (3.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">11 (7.1%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">aki_previous_90days</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>54 (60.0%)</td>
+<td>17 (54.8%)</td>
+<td>16 (53.3%)</td>
+<td>1 (33.3%)</td>
+<td>88 (57.1%)</td>
+<td>0.862</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>35 (38.9%)</td>
+<td>13 (41.9%)</td>
+<td>14 (46.7%)</td>
+<td>2 (66.7%)</td>
+<td>64 (41.6%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">1 (3.2%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">2 (1.3%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">mido_before_terli</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>35 (38.9%)</td>
+<td>5 (16.1%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>43 (27.9%)</td>
+<td>0.00718</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>54 (60.0%)</td>
+<td>26 (83.9%)</td>
+<td>27 (90.0%)</td>
+<td>3 (100%)</td>
+<td>110 (71.4%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">oct_before_terli</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>43 (47.8%)</td>
+<td>22 (71.0%)</td>
+<td>6 (20.0%)</td>
+<td>3 (100%)</td>
+<td>74 (48.1%)</td>
+<td>&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>46 (51.1%)</td>
+<td>9 (29.0%)</td>
+<td>24 (80.0%)</td>
+<td>0 (0%)</td>
+<td>79 (51.3%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">aclf_grade</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>0 (0%)</td>
+<td>0 (0%)</td>
+<td>1 (3.3%)</td>
+<td>0 (0%)</td>
+<td>1 (0.6%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>22 (24.4%)</td>
+<td>5 (16.1%)</td>
+<td>6 (20.0%)</td>
+<td>0 (0%)</td>
+<td>33 (21.4%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">2</td>
+<td>35 (38.9%)</td>
+<td>14 (45.2%)</td>
+<td>11 (36.7%)</td>
+<td>0 (0%)</td>
+<td>60 (39.0%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">3</td>
+<td class="lastrow">33 (36.7%)</td>
+<td class="lastrow">12 (38.7%)</td>
+<td class="lastrow">12 (40.0%)</td>
+<td class="lastrow">3 (100%)</td>
+<td class="lastrow">60 (39.0%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">akin</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>21 (23.3%)</td>
+<td>10 (32.3%)</td>
+<td>10 (33.3%)</td>
+<td>2 (66.7%)</td>
+<td>43 (27.9%)</td>
+<td>0.462</td>
+</tr>
+<tr class="even">
+<td class="rowlabel">2</td>
+<td>28 (31.1%)</td>
+<td>6 (19.4%)</td>
+<td>11 (36.7%)</td>
+<td>0 (0%)</td>
+<td>45 (29.2%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">3</td>
+<td>37 (41.1%)</td>
+<td>14 (45.2%)</td>
+<td>7 (23.3%)</td>
+<td>1 (33.3%)</td>
+<td>59 (38.3%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">4 (4.4%)</td>
+<td class="lastrow">1 (3.2%)</td>
+<td class="lastrow">2 (6.7%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">7 (4.5%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">HRS_Criteria</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>54 (60.0%)</td>
+<td>18 (58.1%)</td>
+<td>16 (53.3%)</td>
+<td>0 (0%)</td>
+<td>88 (57.1%)</td>
+<td>0.396</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">36 (40.0%)</td>
+<td class="lastrow">13 (41.9%)</td>
+<td class="lastrow">14 (46.7%)</td>
+<td class="lastrow">3 (100%)</td>
+<td class="lastrow">66 (42.9%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">icu_admit</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>46 (51.1%)</td>
+<td>18 (58.1%)</td>
+<td>18 (60.0%)</td>
+<td>1 (33.3%)</td>
+<td>83 (53.9%)</td>
+<td>0.837</td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">44 (48.9%)</td>
+<td class="lastrow">13 (41.9%)</td>
+<td class="lastrow">12 (40.0%)</td>
+<td class="lastrow">2 (66.7%)</td>
+<td class="lastrow">71 (46.1%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">mv_use</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>69 (76.7%)</td>
+<td>26 (83.9%)</td>
+<td>21 (70.0%)</td>
+<td>2 (66.7%)</td>
+<td>118 (76.6%)</td>
+<td>0.778</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>21 (23.3%)</td>
+<td>5 (16.1%)</td>
+<td>8 (26.7%)</td>
+<td>1 (33.3%)</td>
+<td>35 (22.7%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (3.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">norepi_post_terli</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>60 (66.7%)</td>
+<td>21 (67.7%)</td>
+<td>20 (66.7%)</td>
+<td>2 (66.7%)</td>
+<td>103 (66.9%)</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>30 (33.3%)</td>
+<td>10 (32.3%)</td>
+<td>9 (30.0%)</td>
+<td>1 (33.3%)</td>
+<td>50 (32.5%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (3.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (0.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">rrt</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>64 (71.1%)</td>
+<td>22 (71.0%)</td>
+<td>24 (80.0%)</td>
+<td>1 (33.3%)</td>
+<td>111 (72.1%)</td>
+<td>0.231</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">1</td>
+<td>25 (27.8%)</td>
+<td>7 (22.6%)</td>
+<td>6 (20.0%)</td>
+<td>1 (33.3%)</td>
+<td>39 (25.3%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">2</td>
+<td class="lastrow">1 (1.1%)</td>
+<td class="lastrow">2 (6.5%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">4 (2.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">disposition</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>54 (60.0%)</td>
+<td>17 (54.8%)</td>
+<td>20 (66.7%)</td>
+<td>0 (0%)</td>
+<td>91 (59.1%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">2</td>
+<td>6 (6.7%)</td>
+<td>3 (9.7%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>12 (7.8%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">3</td>
+<td>7 (7.8%)</td>
+<td>2 (6.5%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>12 (7.8%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">4</td>
+<td>4 (4.4%)</td>
+<td>2 (6.5%)</td>
+<td>1 (3.3%)</td>
+<td>2 (66.7%)</td>
+<td>9 (5.8%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel lastrow">5</td>
+<td class="lastrow">19 (21.1%)</td>
+<td class="lastrow">7 (22.6%)</td>
+<td class="lastrow">3 (10.0%)</td>
+<td class="lastrow">1 (33.3%)</td>
+<td class="lastrow">30 (19.5%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel firstrow">time_to_death_status</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">0</td>
+<td>54 (60.0%)</td>
+<td>19 (61.3%)</td>
+<td>20 (66.7%)</td>
+<td>0 (0%)</td>
+<td>93 (60.4%)</td>
+<td>0.331</td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">1</td>
+<td class="lastrow">36 (40.0%)</td>
+<td class="lastrow">12 (38.7%)</td>
+<td class="lastrow">10 (33.3%)</td>
+<td class="lastrow">3 (100%)</td>
+<td class="lastrow">61 (39.6%)</td>
+<td class="lastrow"></td>
+</tr>
+<tr class="even">
+<td class="rowlabel firstrow">dc_lt_90days</td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+<td class="firstrow"></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">0</td>
+<td>35 (38.9%)</td>
+<td>8 (25.8%)</td>
+<td>6 (20.0%)</td>
+<td>0 (0%)</td>
+<td>49 (31.8%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">1</td>
+<td>10 (11.1%)</td>
+<td>8 (25.8%)</td>
+<td>7 (23.3%)</td>
+<td>0 (0%)</td>
+<td>25 (16.2%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel">2</td>
+<td>6 (6.7%)</td>
+<td>1 (3.2%)</td>
+<td>3 (10.0%)</td>
+<td>0 (0%)</td>
+<td>10 (6.5%)</td>
+<td></td>
+</tr>
+<tr class="even">
+<td class="rowlabel">3</td>
+<td>35 (38.9%)</td>
+<td>10 (32.3%)</td>
+<td>10 (33.3%)</td>
+<td>3 (100%)</td>
+<td>58 (37.7%)</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td class="rowlabel lastrow">Missing</td>
+<td class="lastrow">4 (4.4%)</td>
+<td class="lastrow">4 (12.9%)</td>
+<td class="lastrow">4 (13.3%)</td>
+<td class="lastrow">0 (0%)</td>
+<td class="lastrow">12 (7.8%)</td>
+<td class="lastrow"></td>
+</tr>
+</tbody>
+</table>
+
+
+<p style="font-size: 0.85em; color: #555; margin-top: 4px;">Statistical tests: Kruskal-Wallis test (continuous, ≥3 groups); Fisher’s exact test (categorical, any cell &lt; 5)</p>
+</div>
+</div>
+</section>
+<section id="table-5-multivariable-fine-gray-models" class="level2">
+<h2 class="anchored" data-anchor-id="table-5-multivariable-fine-gray-models">Table 5 — Multivariable Fine-Gray Models</h2>
+<p>Exposure: <code>onterli_all3</code> (Mido + Oct + NE all concurrent on day 0 or 1). Competing risk: liver transplant for all four models. Covariates: <code>scr_terli_day0</code>, <code>age</code>, <code>race_2</code>, <code>hispanic</code>, <code>admit_meld_3</code>.</p>
+<section id="model-1-hrs-response-hrs_responders_cat_2" class="level3">
+<h3 class="anchored" data-anchor-id="model-1-hrs-response-hrs_responders_cat_2">Model 1 — HRS Response (<code>hrs_responders_cat_2</code>)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Model 1 Fine-Gray</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> tidycmprsk<span class="sc">::</span><span class="fu">crr</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_to_death_90days_cmp, event_resp_cat2) <span class="sc">~</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    onterli_all3 <span class="sc">+</span> scr_terli_day0 <span class="sc">+</span> age <span class="sc">+</span> race_2 <span class="sc">+</span> hispanic <span class="sc">+</span> admit_meld_3,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> t5_cohort,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">failcode =</span> <span class="st">"HRS response"</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cencode  =</span> <span class="st">"Censored"</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>m1 <span class="sc">%&gt;%</span> <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">add_n</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="pgnecsjvjt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pgnecsjvjt table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#pgnecsjvjt thead, #pgnecsjvjt tbody, #pgnecsjvjt tfoot, #pgnecsjvjt tr, #pgnecsjvjt td, #pgnecsjvjt th {
+  border-style: none;
+}
+
+#pgnecsjvjt p {
+  margin: 0;
+  padding: 0;
+}
+
+#pgnecsjvjt .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#pgnecsjvjt .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#pgnecsjvjt .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#pgnecsjvjt .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#pgnecsjvjt .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#pgnecsjvjt .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#pgnecsjvjt .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#pgnecsjvjt .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#pgnecsjvjt .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#pgnecsjvjt .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#pgnecsjvjt .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#pgnecsjvjt .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#pgnecsjvjt .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#pgnecsjvjt .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#pgnecsjvjt .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pgnecsjvjt .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#pgnecsjvjt .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#pgnecsjvjt .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#pgnecsjvjt .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pgnecsjvjt .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#pgnecsjvjt .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pgnecsjvjt .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#pgnecsjvjt .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pgnecsjvjt .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pgnecsjvjt .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pgnecsjvjt .gt_left {
+  text-align: left;
+}
+
+#pgnecsjvjt .gt_center {
+  text-align: center;
+}
+
+#pgnecsjvjt .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#pgnecsjvjt .gt_font_normal {
+  font-weight: normal;
+}
+
+#pgnecsjvjt .gt_font_bold {
+  font-weight: bold;
+}
+
+#pgnecsjvjt .gt_font_italic {
+  font-style: italic;
+}
+
+#pgnecsjvjt .gt_super {
+  font-size: 65%;
+}
+
+#pgnecsjvjt .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#pgnecsjvjt .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#pgnecsjvjt .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#pgnecsjvjt .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#pgnecsjvjt .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#pgnecsjvjt .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#pgnecsjvjt .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#pgnecsjvjt .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#pgnecsjvjt div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>HR</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">scr_terli_day0</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.02</td>
+<td class="gt_row gt_center" headers="conf.low">0.80, 1.30</td>
+<td class="gt_row gt_center" headers="p.value">0.9</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">age</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.01</td>
+<td class="gt_row gt_center" headers="conf.low">0.99, 1.03</td>
+<td class="gt_row gt_center" headers="p.value">0.6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">race_2</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">1.11</td>
+<td class="gt_row gt_center" headers="conf.low">0.53, 2.32</td>
+<td class="gt_row gt_center" headers="p.value">0.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">hispanic</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">0.55</td>
+<td class="gt_row gt_center" headers="conf.low">0.29, 1.05</td>
+<td class="gt_row gt_center" headers="p.value">0.071</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">admit_meld_3</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.01</td>
+<td class="gt_row gt_center" headers="conf.low">0.98, 1.04</td>
+<td class="gt_row gt_center" headers="p.value">0.7</td>
+</tr>
+</tbody><tfoot class="gt_footnotes">
+<tr class="odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> HR = Hazard Ratio, CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="model-2-hrs-responders-hrs_responders-3-level" class="level3">
+<h3 class="anchored" data-anchor-id="model-2-hrs-responders-hrs_responders-3-level">Model 2 — HRS Responders (<code>hrs_responders</code>, 3-level)</h3>
+<p>Only <code>hrs_responders == 1</code> is treated as the event of interest; level 2 (no response + creat change ≤ 0.3) is treated as censored along with level 0.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Model 2 Fine-Gray</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> tidycmprsk<span class="sc">::</span><span class="fu">crr</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_to_death_90days_cmp, event_resp) <span class="sc">~</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    onterli_all3 <span class="sc">+</span> scr_terli_day0 <span class="sc">+</span> age <span class="sc">+</span> race_2 <span class="sc">+</span> hispanic <span class="sc">+</span> admit_meld_3,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> t5_cohort,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">failcode =</span> <span class="st">"HRS response"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cencode  =</span> <span class="st">"Censored"</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>m2 <span class="sc">%&gt;%</span> <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">add_n</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="qnjwohfacs" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#qnjwohfacs table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#qnjwohfacs thead, #qnjwohfacs tbody, #qnjwohfacs tfoot, #qnjwohfacs tr, #qnjwohfacs td, #qnjwohfacs th {
+  border-style: none;
+}
+
+#qnjwohfacs p {
+  margin: 0;
+  padding: 0;
+}
+
+#qnjwohfacs .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#qnjwohfacs .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#qnjwohfacs .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#qnjwohfacs .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#qnjwohfacs .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#qnjwohfacs .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#qnjwohfacs .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#qnjwohfacs .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#qnjwohfacs .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#qnjwohfacs .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#qnjwohfacs .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#qnjwohfacs .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#qnjwohfacs .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#qnjwohfacs .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#qnjwohfacs .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qnjwohfacs .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#qnjwohfacs .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#qnjwohfacs .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#qnjwohfacs .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qnjwohfacs .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#qnjwohfacs .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qnjwohfacs .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#qnjwohfacs .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qnjwohfacs .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#qnjwohfacs .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#qnjwohfacs .gt_left {
+  text-align: left;
+}
+
+#qnjwohfacs .gt_center {
+  text-align: center;
+}
+
+#qnjwohfacs .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#qnjwohfacs .gt_font_normal {
+  font-weight: normal;
+}
+
+#qnjwohfacs .gt_font_bold {
+  font-weight: bold;
+}
+
+#qnjwohfacs .gt_font_italic {
+  font-style: italic;
+}
+
+#qnjwohfacs .gt_super {
+  font-size: 65%;
+}
+
+#qnjwohfacs .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#qnjwohfacs .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#qnjwohfacs .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#qnjwohfacs .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#qnjwohfacs .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#qnjwohfacs .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#qnjwohfacs .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#qnjwohfacs .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#qnjwohfacs div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>HR</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">scr_terli_day0</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.19</td>
+<td class="gt_row gt_center" headers="conf.low">0.85, 1.66</td>
+<td class="gt_row gt_center" headers="p.value">0.3</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">age</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.00</td>
+<td class="gt_row gt_center" headers="conf.low">0.97, 1.04</td>
+<td class="gt_row gt_center" headers="p.value">0.8</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">race_2</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">1.21</td>
+<td class="gt_row gt_center" headers="conf.low">0.38, 3.81</td>
+<td class="gt_row gt_center" headers="p.value">0.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">hispanic</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">0.50</td>
+<td class="gt_row gt_center" headers="conf.low">0.16, 1.60</td>
+<td class="gt_row gt_center" headers="p.value">0.2</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">admit_meld_3</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">0.98</td>
+<td class="gt_row gt_center" headers="conf.low">0.93, 1.03</td>
+<td class="gt_row gt_center" headers="p.value">0.5</td>
+</tr>
+</tbody><tfoot class="gt_footnotes">
+<tr class="odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> HR = Hazard Ratio, CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="model-3-hrs-reversal-hrs_reversal_new" class="level3">
+<h3 class="anchored" data-anchor-id="model-3-hrs-reversal-hrs_reversal_new">Model 3 — HRS Reversal (<code>HRS_reversal_new</code>)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Model 3 Fine-Gray</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> tidycmprsk<span class="sc">::</span><span class="fu">crr</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_to_death_90days_cmp, event_reversal) <span class="sc">~</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    onterli_all3 <span class="sc">+</span> scr_terli_day0 <span class="sc">+</span> age <span class="sc">+</span> race_2 <span class="sc">+</span> hispanic <span class="sc">+</span> admit_meld_3,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> t5_cohort,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">failcode =</span> <span class="st">"HRS reversal"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cencode  =</span> <span class="st">"Censored"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>m3 <span class="sc">%&gt;%</span> <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">add_n</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fqfahjnowl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fqfahjnowl table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#fqfahjnowl thead, #fqfahjnowl tbody, #fqfahjnowl tfoot, #fqfahjnowl tr, #fqfahjnowl td, #fqfahjnowl th {
+  border-style: none;
+}
+
+#fqfahjnowl p {
+  margin: 0;
+  padding: 0;
+}
+
+#fqfahjnowl .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#fqfahjnowl .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#fqfahjnowl .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#fqfahjnowl .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#fqfahjnowl .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#fqfahjnowl .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#fqfahjnowl .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#fqfahjnowl .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#fqfahjnowl .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#fqfahjnowl .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#fqfahjnowl .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#fqfahjnowl .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#fqfahjnowl .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#fqfahjnowl .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#fqfahjnowl .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fqfahjnowl .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#fqfahjnowl .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#fqfahjnowl .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#fqfahjnowl .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fqfahjnowl .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#fqfahjnowl .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fqfahjnowl .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#fqfahjnowl .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fqfahjnowl .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#fqfahjnowl .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fqfahjnowl .gt_left {
+  text-align: left;
+}
+
+#fqfahjnowl .gt_center {
+  text-align: center;
+}
+
+#fqfahjnowl .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#fqfahjnowl .gt_font_normal {
+  font-weight: normal;
+}
+
+#fqfahjnowl .gt_font_bold {
+  font-weight: bold;
+}
+
+#fqfahjnowl .gt_font_italic {
+  font-style: italic;
+}
+
+#fqfahjnowl .gt_super {
+  font-size: 65%;
+}
+
+#fqfahjnowl .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#fqfahjnowl .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#fqfahjnowl .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#fqfahjnowl .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#fqfahjnowl .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#fqfahjnowl .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#fqfahjnowl .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#fqfahjnowl .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#fqfahjnowl div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>HR</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">scr_terli_day0</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">0.60</td>
+<td class="gt_row gt_center" headers="conf.low">0.42, 0.86</td>
+<td class="gt_row gt_center" headers="p.value">0.005</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">age</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">0.99</td>
+<td class="gt_row gt_center" headers="conf.low">0.97, 1.02</td>
+<td class="gt_row gt_center" headers="p.value">0.5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">race_2</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">1.15</td>
+<td class="gt_row gt_center" headers="conf.low">0.43, 3.06</td>
+<td class="gt_row gt_center" headers="p.value">0.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">hispanic</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">0.41</td>
+<td class="gt_row gt_center" headers="conf.low">0.18, 0.94</td>
+<td class="gt_row gt_center" headers="p.value">0.036</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">admit_meld_3</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.00</td>
+<td class="gt_row gt_center" headers="conf.low">0.96, 1.04</td>
+<td class="gt_row gt_center" headers="p.value">&gt;0.9</td>
+</tr>
+</tbody><tfoot class="gt_footnotes">
+<tr class="odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> HR = Hazard Ratio, CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="model-4-90-day-mortality-time_to_death_status_90days_cmp" class="level3">
+<h3 class="anchored" data-anchor-id="model-4-90-day-mortality-time_to_death_status_90days_cmp">Model 4 — 90-day Mortality (<code>time_to_death_status_90days_cmp</code>)</h3>
+<p>Standard competing-risks mortality model.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show Model 4 Fine-Gray</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m4 <span class="ot">&lt;-</span> tidycmprsk<span class="sc">::</span><span class="fu">crr</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_to_death_90days_cmp, event_death90) <span class="sc">~</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    onterli_all3 <span class="sc">+</span> scr_terli_day0 <span class="sc">+</span> age <span class="sc">+</span> race_2 <span class="sc">+</span> hispanic <span class="sc">+</span> admit_meld_3,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> t5_cohort,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">failcode =</span> <span class="st">"Death"</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cencode  =</span> <span class="st">"Censored"</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>m4 <span class="sc">%&gt;%</span> <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="fu">add_n</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="xxvzxfjndl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#xxvzxfjndl table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#xxvzxfjndl thead, #xxvzxfjndl tbody, #xxvzxfjndl tfoot, #xxvzxfjndl tr, #xxvzxfjndl td, #xxvzxfjndl th {
+  border-style: none;
+}
+
+#xxvzxfjndl p {
+  margin: 0;
+  padding: 0;
+}
+
+#xxvzxfjndl .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#xxvzxfjndl .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#xxvzxfjndl .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#xxvzxfjndl .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#xxvzxfjndl .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#xxvzxfjndl .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#xxvzxfjndl .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#xxvzxfjndl .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#xxvzxfjndl .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#xxvzxfjndl .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#xxvzxfjndl .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#xxvzxfjndl .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#xxvzxfjndl .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#xxvzxfjndl .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#xxvzxfjndl .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xxvzxfjndl .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#xxvzxfjndl .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#xxvzxfjndl .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#xxvzxfjndl .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xxvzxfjndl .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#xxvzxfjndl .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xxvzxfjndl .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#xxvzxfjndl .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xxvzxfjndl .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#xxvzxfjndl .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#xxvzxfjndl .gt_left {
+  text-align: left;
+}
+
+#xxvzxfjndl .gt_center {
+  text-align: center;
+}
+
+#xxvzxfjndl .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#xxvzxfjndl .gt_font_normal {
+  font-weight: normal;
+}
+
+#xxvzxfjndl .gt_font_bold {
+  font-weight: bold;
+}
+
+#xxvzxfjndl .gt_font_italic {
+  font-style: italic;
+}
+
+#xxvzxfjndl .gt_super {
+  font-size: 65%;
+}
+
+#xxvzxfjndl .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#xxvzxfjndl .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#xxvzxfjndl .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#xxvzxfjndl .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#xxvzxfjndl .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#xxvzxfjndl .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#xxvzxfjndl .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#xxvzxfjndl .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#xxvzxfjndl div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N</strong></th>
+<th id="estimate" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>HR</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="conf.low" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>95% CI</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="p.value" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>p-value</strong></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">scr_terli_day0</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.07</td>
+<td class="gt_row gt_center" headers="conf.low">0.82, 1.40</td>
+<td class="gt_row gt_center" headers="p.value">0.6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">age</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.03</td>
+<td class="gt_row gt_center" headers="conf.low">1.00, 1.06</td>
+<td class="gt_row gt_center" headers="p.value">0.067</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">race_2</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">1.06</td>
+<td class="gt_row gt_center" headers="conf.low">0.52, 2.15</td>
+<td class="gt_row gt_center" headers="p.value">0.9</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">hispanic</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate"><br>
+</td>
+<td class="gt_row gt_center" headers="conf.low"><br>
+</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;0</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">—</td>
+<td class="gt_row gt_center" headers="conf.low">—</td>
+<td class="gt_row gt_center" headers="p.value"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;1</td>
+<td class="gt_row gt_center" headers="stat_n"><br>
+</td>
+<td class="gt_row gt_center" headers="estimate">0.68</td>
+<td class="gt_row gt_center" headers="conf.low">0.30, 1.51</td>
+<td class="gt_row gt_center" headers="p.value">0.3</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">admit_meld_3</td>
+<td class="gt_row gt_center" headers="stat_n">154</td>
+<td class="gt_row gt_center" headers="estimate">1.05</td>
+<td class="gt_row gt_center" headers="conf.low">1.01, 1.10</td>
+<td class="gt_row gt_center" headers="p.value">0.018</td>
+</tr>
+</tbody><tfoot class="gt_footnotes">
+<tr class="odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> HR = Hazard Ratio, CI = Confidence Interval</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="cumulative-incidence-plot-90-day-mortality" class="level3">
+<h3 class="anchored" data-anchor-id="cumulative-incidence-plot-90-day-mortality">Cumulative-incidence plot — 90-day mortality</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Show cumulative incidence</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cuminc</span>(<span class="fu">Surv</span>(time_to_death_90days_cmp, event_death90) <span class="sc">~</span> onterli_all3,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">data =</span> t5_cohort) <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggcuminc</span>(<span class="at">outcome =</span> <span class="st">"Death"</span>) <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Days from terlipressin start"</span>, <span class="at">y =</span> <span class="st">"Cumulative incidence of death"</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_confidence_interval</span>() <span class="sc">+</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_risktable</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="analysis_files/figure-html/t5-cuminc-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="analysis-summary" class="level2">
+<h2 class="anchored" data-anchor-id="analysis-summary">Analysis Summary</h2>
+<p><strong>Design.</strong> Retrospective HARMONY cohort, n = 243 total; Table 5 analysis cohort excludes patients with <code>discont_terli_day1 == 1</code> OR <code>discont_terli_day2 == 1</code> (early-discontinuation exclusion; replaces the older “&lt;48 h” phrasing).</p>
+<p><strong>Primary hypothesis.</strong> Concomitant day-0/1 exposure to all three vasoconstrictors (midodrine + octreotide + norepinephrine, <code>Comb_onterli_vasoconstrictors == 4</code>) differs from other regimens on HRS response and 90-day mortality.</p>
+<p><strong>Models.</strong> Four Fine-Gray (Gray’s method) sub-distribution hazards regressions:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: left;">Event</th>
+<th style="text-align: left;">Competing event</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><code>hrs_responders_cat_2</code></td>
+<td style="text-align: left;">HRS response</td>
+<td style="text-align: left;">Liver transplant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><code>hrs_responders</code> (== 1)</td>
+<td style="text-align: left;">HRS response</td>
+<td style="text-align: left;">Liver transplant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><code>HRS_reversal_new</code></td>
+<td style="text-align: left;">HRS reversal</td>
+<td style="text-align: left;">Liver transplant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><code>time_to_death_status_90days_cmp</code></td>
+<td style="text-align: left;">Death ≤ 90 days</td>
+<td style="text-align: left;">Liver transplant</td>
+</tr>
+</tbody>
+</table>
+<p>All models adjust for <code>scr_terli_day0</code>, <code>age</code>, <code>race_2</code>, <code>hispanic</code>, <code>admit_meld_3</code>. Follow-up time = <code>time_to_death_90days_cmp</code> (capped at 90 days).</p>
+<p><strong>Caveat for Models 1–3.</strong> HRS-response outcomes are assessed as binary endpoints in REDCap (no explicit event date). Using <code>time_to_death_90days_cmp</code> as the time axis means the sub-distribution HR estimates how the exposure shifts the <em>cumulative incidence</em> of HRS response by 90 days while treating transplant as the competing event. If a project-specific time-to-response variable is added later, this should be swapped in.</p>
+<p><strong>Reporting.</strong> For each model we report the exponentiated coefficient (sub-distribution HR), 95 % CI, p-value, and model N via <code>gtsummary::tbl_regression(exponentiate = TRUE) %&gt;% add_n()</code>.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

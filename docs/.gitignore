@@ -1,0 +1,4 @@
+/.quarto/
+**/*.quarto_ipynb
+shared_pipeline.R
+*_cache/

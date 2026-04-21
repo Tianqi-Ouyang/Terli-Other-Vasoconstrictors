@@ -14,6 +14,8 @@ website:
         text: REDCap Variables
       - href: derived_variables.qmd
         text: Derived Variables
+      - href: analysis.qmd
+        text: Analysis
 
 format:
   html:

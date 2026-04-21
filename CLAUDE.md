@@ -4,7 +4,12 @@ Analysis of vasoconstrictor pre-exposure and co-exposure impact on HRS response 
 
 ## Data Request
 
-- `requests/Other Vasoconstrictors Data Request 04102026.docx`
+- `requests/Other Vasoconstrictors Data Request 04172026_v1.docx` (current)
+- `requests/Other Vasoconstrictors Data Request 04102026_v1.docx` (superseded)
+
+### Cohort definition (for Tables 4 & 5)
+"Early-discontinuation exclusion" = exclude patients with `discont_terli_day1 == 1 OR discont_terli_day2 == 1`.
+Replaces the older "<48 hours treatment" language.
 
 ## Project-Specific Derived Variables
 
@@ -38,12 +43,18 @@ Analysis of vasoconstrictor pre-exposure and co-exposure impact on HRS response 
 - Fine-Gray competing risk for transplant
 
 ### Table 4: Demographics by Co-Exposure (Comb_onterli_vasoconstrictors)
-- Cohort: exclude patients treated < 48 hours
+- Cohort: exclude `discont_terli_day1 == 1 OR discont_terli_day2 == 1`
 
 ### Table 5: Multivariable — Concomitant Vasoconstrictors
-- Exposure: `Comb_onterli_vasoconstrictors = 4`
-- Cohort: exclude patients treated < 48 hours
-- Fine-Gray competing risk for transplant
+- Exposure: `Comb_onterli_vasoconstrictors == 4`
+- Cohort: exclude `discont_terli_day1 == 1 OR discont_terli_day2 == 1`
+- All 4 models: **Fine-Gray competing risk (liver transplant)**
+- Covariates: `scr_terli_day0`, `age`, `race`, `hispanic`, `admit_meld_3`
+- Outcomes:
+  - Model 1: `hrs_responders_cat_2`
+  - Model 2: `hrs_responders`
+  - Model 3: `HRS_reversal_new`
+  - Model 4: `time_to_death_status` (90-day mortality)
 
 ## Rendering
 
