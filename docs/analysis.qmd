@@ -1,6 +1,14 @@
 ---
 title: "Other Vasoconstrictors — Analysis"
 date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    code-fold: true
+    theme: cosmo
 execute:
   echo: true
   warning: false
