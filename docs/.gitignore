@@ -2,3 +2,7 @@
 **/*.quarto_ipynb
 shared_pipeline.R
 *_cache/
+
+# Broken-on-GitHub symlinks to the sibling Terlipressin project; keep local only
+derived_variables.qmd
+redcap_variables.qmd
