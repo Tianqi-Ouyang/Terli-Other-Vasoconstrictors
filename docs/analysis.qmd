@@ -71,6 +71,25 @@ master <- master %>%
     Crystalloid_before_terli = rowSums(
       across(c(saline_vol_before_terli, lr_volume_before_terli, other_cryst_before_terli)),
       na.rm = TRUE
+    ),
+    # --- 2026-12-01 additions (binary exposure flags per 12/01 request) ---
+    # Pre_terli_both: >= 2-day span of mido OR oct pre-terli
+    Pre_terli_both = as.integer(
+      (!is.na(mido_before_terli) & mido_before_terli == 1 &
+         !is.na(days_total_mido_before_terli) & !is.na(days_first_mido_before_terli) &
+         (days_total_mido_before_terli - days_first_mido_before_terli) >= 2) |
+      (!is.na(oct_before_terli) & oct_before_terli == 1 &
+         !is.na(days_total_oct_before_terli) & !is.na(days_first_oct_before_terli) &
+         (days_total_oct_before_terli - days_first_oct_before_terli) >= 2)
+    ),
+    # (Pre_terli_NE was superseded by the 12/03/2026 request — use the existing
+    #  REDCap variable ne_before_terli directly; see ne_before_terli_num below.)
+    # On_terli_both: mido OR oct on day 0 or day 1 of terli
+    On_terli_both = as.integer(
+      (!is.na(mido_terli_day0)   & mido_terli_day0   == 1) |
+      (!is.na(mido_terli_day1)   & mido_terli_day1   == 1) |
+      (!is.na(octreo_terli_day0) & octreo_terli_day0 == 1) |
+      (!is.na(octreo_terli_day1) & octreo_terli_day1 == 1)
     )
   )
 ```
@@ -268,3 +287,228 @@ All models adjust for `scr_terli_day0`, `age`, `race_2`, `hispanic`, `admit_meld
 **Caveat for Models 1–3.** HRS-response outcomes are assessed as binary endpoints in REDCap (no explicit event date). Using `time_to_death_90days_cmp` as the time axis means the sub-distribution HR estimates how the exposure shifts the *cumulative incidence* of HRS response by 90 days while treating transplant as the competing event. If a project-specific time-to-response variable is added later, this should be swapped in.
 
 **Reporting.** For each model we report the exponentiated coefficient (sub-distribution HR), 95 % CI, p-value, and model N via `gtsummary::tbl_regression(exponentiate = TRUE) %>% add_n()`.
+
+# 12/03/2026 request — three exposures
+
+Three binary exposures per the [12/03/2026 request](../requests/Other Vasoconstrictors Data Request 11302026.docx) (request filename says 11/30, worked on 12/03). Each is examined separately in a demographics table, a Fine-Gray competing-risk model (90-day mortality, transplant CR), and a logistic-regression model (`hrs_responders_cat_2`).
+
+**Exposure definitions:**
+
+| Exposure | Source | Definition | n = 1 (cohort 243) |
+|:--|:--|:--|:--|
+| `Pre_terli_both` | derived (see chunk above) | mido ≥ 2-day span pre-terli **OR** oct ≥ 2-day span pre-terli | `r sum(master$Pre_terli_both)` |
+| `ne_before_terli` | existing REDCap field | Norepinephrine given from admission to terli initiation (binary) | `r sum(!is.na(master$ne_before_terli) & master$ne_before_terli == 1)` |
+| `On_terli_both` | derived (see chunk above) | mido **OR** oct on day 0 **or** day 1 of terli | `r sum(master$On_terli_both)` |
+
+```{r dec01-setup}
+#| code-fold: true
+#| code-summary: "Show 12/01 setup: cohort, covariate preparation, helpers"
+
+# Cohort: all patients
+dec01_cohort <- master %>%
+  mutate(
+    # Competing-event factor for Fine-Gray
+    event_death90 = factor(time_to_death_status_90days_cmp,
+                           levels = c(0, 1, 2),
+                           labels = c("Censored", "Death", "Transplant")),
+    # Factor covariates
+    race_f     = factor(race),
+    hispanic_f = factor(hispanic),
+    # Numeric copy of the character 0/1 REDCap field for use as a model exposure
+    ne_before_terli_num = as.integer(suppressWarnings(as.integer(ne_before_terli)) == 1)
+  )
+
+cat("Cohort n =", nrow(dec01_cohort), "\n")
+
+# Demographics row list (dedup — icu_los appeared twice in request)
+dec01_row_vars <- c(
+  "age", "sex_male", "race", "cirrhosis_etiology",
+  "htn_medical_hx", "dm_medical_hx", "ckd_medical_hx", "cad_medical_hx",
+  "he_previous_comp", "ascites_previous_comp", "refascites_previous_comp",
+  "sbp_previous_comp", "nonsbp_previous_comp", "phtn_bleed_previous_comp",
+  "hcc_previous_comp", "tips_previous_comp", "aki_previous_90days",
+  "mido_preadmission", "oct_before_terli", "pressors_aki",
+  "admit_meld_3", "day0_meld_3", "days_to_terli_initiation_day0",
+  "baseline_scr_new", "baseline_scr",
+  "tbili_admit", "inr_admit", "sodium_admit", "albumin_admit",
+  "akin", "HRS_Criteria",
+  "icu_admit", "icu_los", "mv_use", "norepi_post_terli", "rrt",
+  "days_to_discharge", "disposition",
+  "time_to_death_status_90days_cmp", "dc_lt_90days"
+)
+
+# Classify rows as numeric vs categorical based on class
+dec01_num_vars <- dec01_row_vars[sapply(dec01_row_vars, function(v) {
+  v %in% names(dec01_cohort) && is.numeric(dec01_cohort[[v]]) && !(v %in%
+    c("sex_male","race","cirrhosis_etiology","htn_medical_hx","dm_medical_hx",
+      "ckd_medical_hx","cad_medical_hx","he_previous_comp","ascites_previous_comp",
+      "refascites_previous_comp","sbp_previous_comp","nonsbp_previous_comp",
+      "phtn_bleed_previous_comp","hcc_previous_comp","tips_previous_comp",
+      "aki_previous_90days","mido_preadmission","oct_before_terli","pressors_aki",
+      "akin","HRS_Criteria","icu_admit","mv_use","norepi_post_terli","rrt",
+      "disposition","time_to_death_status_90days_cmp","dc_lt_90days"))
+})]
+dec01_cat_vars <- setdiff(intersect(dec01_row_vars, names(dec01_cohort)), dec01_num_vars)
+
+# Shared covariate RHS for the two multivariable models
+dec01_cov_rhs <- "scr_terli_day0 + age + race_f + hispanic_f + admit_meld_3 + albvolume_before_terli + Crystalloid_before_terli"
+
+# Fine-Gray wrapper (univariate + multivariable side-by-side)
+dec01_fg_pair <- function(data, exposure) {
+  d <- data %>% filter(!is.na(time_to_death_90days_cmp), !is.na(event_death90))
+  exp_vals <- na.omit(d[[exposure]])
+  n_lev <- length(unique(exp_vals))
+  if (n_lev < 2) {
+    return(htmltools::HTML(sprintf(
+      "<p><strong>Model not estimable.</strong> Exposure <code>%s</code> has %d level(s) in this cohort (need &ge; 2).</p>",
+      exposure, n_lev
+    )))
+  }
+  m_uni <- tidycmprsk::crr(
+    as.formula(paste0("Surv(time_to_death_90days_cmp, event_death90) ~ ", exposure)),
+    data = d, failcode = "Death", cencode = "Censored"
+  ) %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+
+  m_multi <- tidycmprsk::crr(
+    as.formula(paste0("Surv(time_to_death_90days_cmp, event_death90) ~ ",
+                      exposure, " + ", dec01_cov_rhs)),
+    data = d, failcode = "Death", cencode = "Censored"
+  ) %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+
+  tbl_merge(list(m_uni, m_multi),
+            tab_spanner = c("**Univariate**", "**Multivariable**"))
+}
+
+# Logistic wrapper (univariate + multivariable side-by-side)
+dec01_logit_pair <- function(data, exposure) {
+  d <- data %>% filter(!is.na(hrs_responders_cat_2))
+  exp_vals <- na.omit(d[[exposure]])
+  n_lev <- length(unique(exp_vals))
+  if (n_lev < 2) {
+    return(htmltools::HTML(sprintf(
+      "<p><strong>Model not estimable.</strong> Exposure <code>%s</code> has %d level(s) in this cohort.</p>",
+      exposure, n_lev
+    )))
+  }
+  m_uni <- glm(as.formula(paste0("hrs_responders_cat_2 ~ ", exposure)),
+               data = d, family = binomial()) %>%
+    tbl_regression(exponentiate = TRUE) %>% add_n()
+  m_multi <- glm(as.formula(paste0("hrs_responders_cat_2 ~ ", exposure, " + ", dec01_cov_rhs)),
+                 data = d, family = binomial()) %>%
+    tbl_regression(exponentiate = TRUE) %>% add_n()
+  tbl_merge(list(m_uni, m_multi),
+            tab_spanner = c("**Univariate**", "**Multivariable**"))
+}
+
+results_dir <- "/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/Results"
+dir.create(results_dir, showWarnings = FALSE, recursive = TRUE)
+```
+
+## Pre_terli_both — 2026-12-01
+
+Exposure: `Pre_terli_both` = 1 if mido OR oct received ≥ 2-day span pre-terli.
+
+### Demographics by Pre_terli_both
+
+```{r dec01-pre-both-tbl}
+#| code-fold: true
+#| code-summary: "Show demographics by Pre_terli_both"
+
+dec01_tbl_data <- dec01_cohort %>%
+  mutate(across(any_of(dec01_cat_vars), as.factor),
+         across(any_of(dec01_num_vars), as.numeric))
+
+create_table_one(
+  all_vars = c(dec01_num_vars, dec01_cat_vars),
+  cat_vars = dec01_cat_vars,
+  data     = dec01_tbl_data,
+  strata   = "Pre_terli_both",
+  output   = file.path(results_dir, "Dec01_demographics_Pre_terli_both.csv")
+)
+```
+
+### Fine-Gray on 90-day mortality — Pre_terli_both
+
+```{r dec01-pre-both-fg}
+#| code-fold: true
+#| code-summary: "Show Fine-Gray — Pre_terli_both"
+dec01_fg_pair(dec01_cohort, "Pre_terli_both")
+```
+
+### Logistic regression on `hrs_responders_cat_2` — Pre_terli_both
+
+```{r dec01-pre-both-logit}
+#| code-fold: true
+#| code-summary: "Show logistic regression — Pre_terli_both"
+dec01_logit_pair(dec01_cohort, "Pre_terli_both")
+```
+
+## ne_before_terli — 2026-12-03
+
+Exposure: `ne_before_terli` (existing REDCap field): norepinephrine given at any point from admission to terlipressin initiation.
+
+### Demographics by ne_before_terli
+
+```{r dec01-ne-tbl}
+#| code-fold: true
+#| code-summary: "Show demographics by ne_before_terli"
+
+create_table_one(
+  all_vars = c(dec01_num_vars, dec01_cat_vars),
+  cat_vars = dec01_cat_vars,
+  data     = dec01_tbl_data,
+  strata   = "ne_before_terli",
+  output   = file.path(results_dir, "Dec03_demographics_ne_before_terli.csv")
+)
+```
+
+### Fine-Gray on 90-day mortality — ne_before_terli
+
+```{r dec01-ne-fg}
+#| code-fold: true
+#| code-summary: "Show Fine-Gray — ne_before_terli"
+dec01_fg_pair(dec01_cohort, "ne_before_terli_num")
+```
+
+### Logistic regression on `hrs_responders_cat_2` — ne_before_terli
+
+```{r dec01-ne-logit}
+#| code-fold: true
+#| code-summary: "Show logistic regression — ne_before_terli"
+dec01_logit_pair(dec01_cohort, "ne_before_terli_num")
+```
+
+## On_terli_both — 2026-12-01
+
+Exposure: `On_terli_both` = 1 if mido OR oct received on day 0 or day 1 of terli.
+
+### Demographics by On_terli_both
+
+```{r dec01-on-both-tbl}
+#| code-fold: true
+#| code-summary: "Show demographics by On_terli_both"
+
+create_table_one(
+  all_vars = c(dec01_num_vars, dec01_cat_vars),
+  cat_vars = dec01_cat_vars,
+  data     = dec01_tbl_data,
+  strata   = "On_terli_both",
+  output   = file.path(results_dir, "Dec01_demographics_On_terli_both.csv")
+)
+```
+
+### Fine-Gray on 90-day mortality — On_terli_both
+
+```{r dec01-on-both-fg}
+#| code-fold: true
+#| code-summary: "Show Fine-Gray — On_terli_both"
+dec01_fg_pair(dec01_cohort, "On_terli_both")
+```
+
+### Logistic regression on `hrs_responders_cat_2` — On_terli_both
+
+```{r dec01-on-both-logit}
+#| code-fold: true
+#| code-summary: "Show logistic regression — On_terli_both"
+dec01_logit_pair(dec01_cohort, "On_terli_both")
+```
