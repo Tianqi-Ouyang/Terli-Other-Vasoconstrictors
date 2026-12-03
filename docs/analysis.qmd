@@ -24,11 +24,72 @@ library(survival)
 library(tidycmprsk)
 library(ggsurvfit)
 library(gtsummary)
+library(writexl)
+library(officer)
+library(rvg)
 
 source(knitr::purl(
   "/Users/to909/Desktop/Terlipressin projects/Terlipressin/code/shared_pipeline.qmd",
   quiet = TRUE
 ))
+```
+
+```{r download-helpers}
+#| include: false
+
+# Downloads folder lives next to the rendered HTML so GitHub Pages serves it
+downloads_dir <- "/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/.claude/worktrees/funny-yonath-7554e7/docs/downloads"
+dir.create(downloads_dir, showWarnings = FALSE, recursive = TRUE)
+
+# Inline download link (relative path resolves on Pages + locally)
+dl_link <- function(filename, label = NULL) {
+  if (is.null(label)) {
+    ext <- toupper(tools::file_ext(filename))
+    label <- paste0("Download ", if (ext == "XLSX") "Excel" else if (ext == "PPTX") "PowerPoint" else ext)
+  }
+  htmltools::HTML(sprintf(
+    '<p style="margin-top:4px"><a href="downloads/%s" download>&#128229; %s</a></p>',
+    filename, label
+  ))
+}
+
+# gtsummary table (incl. tbl_merge) -> xlsx; invisible so it doesn't leak into chunk output.
+# Handles the "not estimable" HTML fallback by writing a placeholder row.
+save_gtsummary_xlsx <- function(tbl, filename) {
+  path <- file.path(downloads_dir, filename)
+  if (inherits(tbl, c("html", "shiny.tag", "shiny.tag.list"))) {
+    writexl::write_xlsx(data.frame(message = "Model not estimable."), path = path)
+  } else {
+    df <- tryCatch(gtsummary::as_tibble(tbl), error = function(e) {
+      as.data.frame(gtsummary::as_hux_table(tbl))
+    })
+    writexl::write_xlsx(df, path = path)
+  }
+  invisible(filename)
+}
+
+# CSV written by create_table_one() -> xlsx of the same basename; invisible.
+csv_to_xlsx <- function(csv_path, xlsx_filename) {
+  df <- utils::read.csv(csv_path, check.names = FALSE, stringsAsFactors = FALSE)
+  writexl::write_xlsx(df, path = file.path(downloads_dir, xlsx_filename))
+  invisible(xlsx_filename)
+}
+
+# ggplot -> pptx with one vector-editable slide; invisible.
+save_plot_pptx <- function(plot, filename, title = NULL,
+                          width_in = 9, height_in = 6) {
+  ppt <- officer::read_pptx()
+  ppt <- officer::add_slide(ppt, layout = "Title and Content", master = "Office Theme")
+  if (!is.null(title)) {
+    ppt <- officer::ph_with(ppt, title, location = officer::ph_location_type("title"))
+  }
+  ppt <- officer::ph_with(ppt, rvg::dml(ggobj = plot),
+                          location = officer::ph_location(
+                            left = 0.5, top = 1.0, width = width_in, height = height_in
+                          ))
+  print(ppt, target = file.path(downloads_dir, filename))
+  invisible(filename)
+}
 ```
 
 ## Project-specific derived variables
@@ -175,14 +236,19 @@ t5_for_table <- t5_cohort %>%
   mutate(across(all_of(categorical_vars), as.factor),
          across(all_of(numerical_vars),   as.numeric))
 
-create_table_one(
+t4_csv <- "/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/Results/Table4_Comb_onterli.csv"
+tbl4 <- create_table_one(
   all_vars = all_vars,
   cat_vars = categorical_vars,
   data     = t5_for_table,
   strata   = "Comb_onterli_vasoconstrictors",
-  output   = "/Users/to909/Desktop/Terlipressin projects/Other Vasoconstrictors/Results/Table4_Comb_onterli.csv"
+  output   = t4_csv
 )
+csv_to_xlsx(t4_csv, "Table4_Comb_onterli.xlsx")
+tbl4
 ```
+
+`r dl_link("Table4_Comb_onterli.xlsx")`
 
 ## Table 5 — Multivariable Fine-Gray Models
 
@@ -202,8 +268,12 @@ m1 <- tidycmprsk::crr(
   failcode = "HRS response",
   cencode  = "Censored"
 )
-m1 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+t5_m1_tbl <- m1 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+save_gtsummary_xlsx(t5_m1_tbl, "Table5_Model1_FG_HRS_response.xlsx")
+t5_m1_tbl
 ```
+
+`r dl_link("Table5_Model1_FG_HRS_response.xlsx")`
 
 ### Model 2 — HRS Responders (`hrs_responders`, 3-level)
 
@@ -219,8 +289,12 @@ m2 <- tidycmprsk::crr(
   failcode = "HRS response",
   cencode  = "Censored"
 )
-m2 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+t5_m2_tbl <- m2 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+save_gtsummary_xlsx(t5_m2_tbl, "Table5_Model2_FG_HRS_responders.xlsx")
+t5_m2_tbl
 ```
+
+`r dl_link("Table5_Model2_FG_HRS_responders.xlsx")`
 
 ### Model 3 — HRS Reversal (`HRS_reversal_new`)
 
@@ -234,8 +308,12 @@ m3 <- tidycmprsk::crr(
   failcode = "HRS reversal",
   cencode  = "Censored"
 )
-m3 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+t5_m3_tbl <- m3 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+save_gtsummary_xlsx(t5_m3_tbl, "Table5_Model3_FG_HRS_reversal.xlsx")
+t5_m3_tbl
 ```
+
+`r dl_link("Table5_Model3_FG_HRS_reversal.xlsx")`
 
 ### Model 4 — 90-day Mortality (`time_to_death_status_90days_cmp`)
 
@@ -251,21 +329,34 @@ m4 <- tidycmprsk::crr(
   failcode = "Death",
   cencode  = "Censored"
 )
-m4 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+t5_m4_tbl <- m4 %>% tbl_regression(exponentiate = TRUE) %>% add_n()
+save_gtsummary_xlsx(t5_m4_tbl, "Table5_Model4_FG_90d_mortality.xlsx")
+t5_m4_tbl
 ```
+
+`r dl_link("Table5_Model4_FG_90d_mortality.xlsx")`
 
 ### Cumulative-incidence plot — 90-day mortality
 
 ```{r t5-cuminc}
 #| code-fold: true
 #| code-summary: "Show cumulative incidence"
-cuminc(Surv(time_to_death_90days_cmp, event_death90) ~ onterli_all3,
-       data = t5_cohort) %>%
+cuminc_obj <- cuminc(Surv(time_to_death_90days_cmp, event_death90) ~ onterli_all3,
+                     data = t5_cohort)
+
+# Version without risktable (for the pptx — rvg only supports one page)
+cuminc_plot_simple <- cuminc_obj %>%
   ggcuminc(outcome = "Death") +
   labs(x = "Days from terlipressin start", y = "Cumulative incidence of death") +
-  add_confidence_interval() +
-  add_risktable()
+  add_confidence_interval()
+save_plot_pptx(cuminc_plot_simple, "Table5_cuminc_90d_mortality.pptx",
+               title = "Cumulative incidence of 90-day mortality by Mido+Oct+NE exposure")
+
+# Full version with risktable (shown on the page)
+cuminc_plot_simple + add_risktable()
 ```
+
+`r dl_link("Table5_cuminc_90d_mortality.pptx")`
 
 ## Analysis Summary
 
@@ -418,30 +509,43 @@ dec01_tbl_data <- dec01_cohort %>%
   mutate(across(any_of(dec01_cat_vars), as.factor),
          across(any_of(dec01_num_vars), as.numeric))
 
-create_table_one(
+pre_both_csv <- file.path(results_dir, "Dec01_demographics_Pre_terli_both.csv")
+tbl_pre_both <- create_table_one(
   all_vars = c(dec01_num_vars, dec01_cat_vars),
   cat_vars = dec01_cat_vars,
   data     = dec01_tbl_data,
   strata   = "Pre_terli_both",
-  output   = file.path(results_dir, "Dec01_demographics_Pre_terli_both.csv")
+  output   = pre_both_csv
 )
+csv_to_xlsx(pre_both_csv, "Dec01_demographics_Pre_terli_both.xlsx")
+tbl_pre_both
 ```
+
+`r dl_link("Dec01_demographics_Pre_terli_both.xlsx")`
 
 ### Fine-Gray on 90-day mortality — Pre_terli_both
 
 ```{r dec01-pre-both-fg}
 #| code-fold: true
 #| code-summary: "Show Fine-Gray — Pre_terli_both"
-dec01_fg_pair(dec01_cohort, "Pre_terli_both")
+t <- dec01_fg_pair(dec01_cohort, "Pre_terli_both")
+save_gtsummary_xlsx(t, "Dec01_FG_Pre_terli_both.xlsx")
+t
 ```
+
+`r dl_link("Dec01_FG_Pre_terli_both.xlsx")`
 
 ### Logistic regression on `hrs_responders_cat_2` — Pre_terli_both
 
 ```{r dec01-pre-both-logit}
 #| code-fold: true
 #| code-summary: "Show logistic regression — Pre_terli_both"
-dec01_logit_pair(dec01_cohort, "Pre_terli_both")
+t <- dec01_logit_pair(dec01_cohort, "Pre_terli_both")
+save_gtsummary_xlsx(t, "Dec01_logit_Pre_terli_both.xlsx")
+t
 ```
+
+`r dl_link("Dec01_logit_Pre_terli_both.xlsx")`
 
 ## ne_before_terli — 2026-12-03
 
@@ -453,30 +557,43 @@ Exposure: `ne_before_terli` (existing REDCap field): norepinephrine given at any
 #| code-fold: true
 #| code-summary: "Show demographics by ne_before_terli"
 
-create_table_one(
+ne_csv <- file.path(results_dir, "Dec03_demographics_ne_before_terli.csv")
+tbl_ne <- create_table_one(
   all_vars = c(dec01_num_vars, dec01_cat_vars),
   cat_vars = dec01_cat_vars,
   data     = dec01_tbl_data,
   strata   = "ne_before_terli",
-  output   = file.path(results_dir, "Dec03_demographics_ne_before_terli.csv")
+  output   = ne_csv
 )
+csv_to_xlsx(ne_csv, "Dec03_demographics_ne_before_terli.xlsx")
+tbl_ne
 ```
+
+`r dl_link("Dec03_demographics_ne_before_terli.xlsx")`
 
 ### Fine-Gray on 90-day mortality — ne_before_terli
 
 ```{r dec01-ne-fg}
 #| code-fold: true
 #| code-summary: "Show Fine-Gray — ne_before_terli"
-dec01_fg_pair(dec01_cohort, "ne_before_terli_num")
+t <- dec01_fg_pair(dec01_cohort, "ne_before_terli_num")
+save_gtsummary_xlsx(t, "Dec03_FG_ne_before_terli.xlsx")
+t
 ```
+
+`r dl_link("Dec03_FG_ne_before_terli.xlsx")`
 
 ### Logistic regression on `hrs_responders_cat_2` — ne_before_terli
 
 ```{r dec01-ne-logit}
 #| code-fold: true
 #| code-summary: "Show logistic regression — ne_before_terli"
-dec01_logit_pair(dec01_cohort, "ne_before_terli_num")
+t <- dec01_logit_pair(dec01_cohort, "ne_before_terli_num")
+save_gtsummary_xlsx(t, "Dec03_logit_ne_before_terli.xlsx")
+t
 ```
+
+`r dl_link("Dec03_logit_ne_before_terli.xlsx")`
 
 ## On_terli_both — 2026-12-01
 
@@ -488,27 +605,40 @@ Exposure: `On_terli_both` = 1 if mido OR oct received on day 0 or day 1 of terli
 #| code-fold: true
 #| code-summary: "Show demographics by On_terli_both"
 
-create_table_one(
+on_both_csv <- file.path(results_dir, "Dec01_demographics_On_terli_both.csv")
+tbl_on_both <- create_table_one(
   all_vars = c(dec01_num_vars, dec01_cat_vars),
   cat_vars = dec01_cat_vars,
   data     = dec01_tbl_data,
   strata   = "On_terli_both",
-  output   = file.path(results_dir, "Dec01_demographics_On_terli_both.csv")
+  output   = on_both_csv
 )
+csv_to_xlsx(on_both_csv, "Dec01_demographics_On_terli_both.xlsx")
+tbl_on_both
 ```
+
+`r dl_link("Dec01_demographics_On_terli_both.xlsx")`
 
 ### Fine-Gray on 90-day mortality — On_terli_both
 
 ```{r dec01-on-both-fg}
 #| code-fold: true
 #| code-summary: "Show Fine-Gray — On_terli_both"
-dec01_fg_pair(dec01_cohort, "On_terli_both")
+t <- dec01_fg_pair(dec01_cohort, "On_terli_both")
+save_gtsummary_xlsx(t, "Dec01_FG_On_terli_both.xlsx")
+t
 ```
+
+`r dl_link("Dec01_FG_On_terli_both.xlsx")`
 
 ### Logistic regression on `hrs_responders_cat_2` — On_terli_both
 
 ```{r dec01-on-both-logit}
 #| code-fold: true
 #| code-summary: "Show logistic regression — On_terli_both"
-dec01_logit_pair(dec01_cohort, "On_terli_both")
+t <- dec01_logit_pair(dec01_cohort, "On_terli_both")
+save_gtsummary_xlsx(t, "Dec01_logit_On_terli_both.xlsx")
+t
 ```
+
+`r dl_link("Dec01_logit_On_terli_both.xlsx")`
