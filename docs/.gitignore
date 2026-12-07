@@ -3,6 +3,9 @@
 shared_pipeline.R
 *_cache/
 
+# Quarto website build staging dir (contents are copied up into docs/ root for GitHub Pages)
+/_site/
+
 # Broken-on-GitHub symlinks to the sibling Terlipressin project; keep local only
 derived_variables.qmd
 redcap_variables.qmd
