@@ -412,7 +412,7 @@ dec01_row_vars <- c(
   "hcc_previous_comp", "tips_previous_comp", "aki_previous_90days",
   "mido_preadmission", "oct_before_terli", "pressors_aki",
   "admit_meld_3", "day0_meld_3", "days_to_terli_initiation_day0",
-  "baseline_scr_new", "baseline_scr",
+  "baseline_scr_new", "baseline_scr", "scr_terli_day0",
   "tbili_admit", "inr_admit", "sodium_admit", "albumin_admit",
   "akin", "HRS_Criteria",
   "icu_admit", "icu_los", "mv_use", "norepi_post_terli", "rrt",
